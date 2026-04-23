@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Test and coverage
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Data directories (if tracking sample data, remove these)
+/data/
