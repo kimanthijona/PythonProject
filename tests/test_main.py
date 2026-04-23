@@ -1,8 +1,6 @@
 """Tests for my_project.main module."""
 
-import pytest
-
-from my_project.main import main, build_report
+from my_project.main import main
 
 
 def test_main_runs_without_error(capsys):

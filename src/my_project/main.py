@@ -2,14 +2,13 @@
 
 import polars as pl
 
+
 def build_report(path: str) -> pl.DataFrame:
     """Build a revenue summary from raw data using the lazy API."""
     q = (
         pl.scan_csv(path)
         .filter(pl.col("status") == "active")
-        .with_columns(
-            revenue_per_user=(pl.col("revenue") / pl.col("users")).alias("rpu")
-        )
+        .with_columns(revenue_per_user=(pl.col("revenue") / pl.col("users")).alias("rpu"))
         .group_by("segment")
         .agg(
             pl.len().alias("rows"),
@@ -19,6 +18,7 @@ def build_report(path: str) -> pl.DataFrame:
         .sort("revenue", descending=True)
     )
     return q.collect()
+
 
 def main() -> None:
     """Entry point with sample in-memory data."""
@@ -34,9 +34,7 @@ def main() -> None:
     summary = (
         df.lazy()
         .filter(pl.col("status") == "active")
-        .with_columns(
-            (pl.col("revenue") / pl.col("users")).round(2).alias("rpu")
-        )
+        .with_columns((pl.col("revenue") / pl.col("users")).round(2).alias("rpu"))
         .group_by("segment")
         .agg(
             pl.len().alias("rows"),
@@ -49,6 +47,7 @@ def main() -> None:
 
     print("Revenue Summary:")
     print(summary)
+
 
 if __name__ == "__main__":
     main()
