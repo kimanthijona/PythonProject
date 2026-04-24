@@ -114,14 +114,45 @@ def main() -> None:
         count_monthly = row[('count_forecast', 'sum')]
         print(f"{str(month):15} ₦{amount_daily:>15,.0f}    ₦{amount_monthly:>15,.0f}    {count_daily:>15.1f}    {count_monthly:>15.0f}")
 
-    # Save forecasts
+    # Combine historical and forecast data
+    print("\n📊 Combining historical data with forecast...")
+    
+    # Create historical dataframe with actual values
+    historical_df = pd.DataFrame(index=daily_amounts.index)
+    historical_df['amount_actual'] = daily_amounts
+    historical_df['amount_forecast'] = None  # No forecast for historical
+    historical_df['amount_lower_ci'] = None
+    historical_df['amount_upper_ci'] = None
+    historical_df['count_actual'] = daily_counts
+    historical_df['count_forecast'] = None  # No forecast for historical
+    historical_df['count_lower_ci'] = None
+    historical_df['count_upper_ci'] = None
+    historical_df['data_type'] = 'historical'
+    
+    # Prepare forecast dataframe
+    forecast_clean = forecast.drop('month', axis=1)
+    forecast_df = pd.DataFrame(index=forecast_clean.index)
+    forecast_df['amount_actual'] = None
+    forecast_df['amount_forecast'] = forecast_clean['amount_forecast']
+    forecast_df['amount_lower_ci'] = forecast_clean['amount_lower_ci']
+    forecast_df['amount_upper_ci'] = forecast_clean['amount_upper_ci']
+    forecast_df['count_actual'] = None
+    forecast_df['count_forecast'] = forecast_clean['count_forecast']
+    forecast_df['count_lower_ci'] = forecast_clean['count_lower_ci']
+    forecast_df['count_upper_ci'] = forecast_clean['count_upper_ci']
+    forecast_df['data_type'] = 'forecast'
+    
+    # Combine both
+    combined_output = pd.concat([historical_df, forecast_df])
+    combined_output.index.name = 'date'
+    
+    # Save combined data
     output_dir = Path(__file__).parent.parent.parent / "data" / "processed"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    forecast_output = forecast.drop('month', axis=1)
-    forecast_output.index.name = 'date'
-    forecast_output.to_csv(output_dir / "forecast_dual_3years.csv")
-    print(f"\n💾 Full forecast saved to {output_dir / 'forecast_dual_3years.csv'}")
+    combined_output.to_csv(output_dir / "forecast_dual_combined.csv")
+    print(f"\n💾 Combined historical + forecast saved to {output_dir / 'forecast_dual_combined.csv'}")
+    print(f"   📊 Total rows: {len(combined_output)} (Historical: {len(historical_df)}, Forecast: {len(forecast_df)})")
 
     monthly_summary.to_csv(output_dir / "forecast_dual_monthly.csv")
     print(f"💾 Monthly summary saved to {output_dir / 'forecast_dual_monthly.csv'}")

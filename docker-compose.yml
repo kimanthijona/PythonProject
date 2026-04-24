@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # Development service
+  forecast-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: forecast-dev
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=development
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./tests:/app/tests
+    working_dir: /app
+    command: python -m my_project.forecast_dual_demo
+    networks:
+      - forecast-network
+
+  # Testing service
+  forecast-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: forecast-test
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=test
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./data:/app/data
+    working_dir: /app
+    command: python -m pytest tests/ -v --cov=src/my_project
+    networks:
+      - forecast-network
+
+  # Production service
+  forecast-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: forecast-prod
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=production
+    volumes:
+      - ./data:/app/data:ro
+    working_dir: /app
+    command: python -m my_project.forecast_dual_demo
+    restart: on-failure
+    networks:
+      - forecast-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; print('healthy')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  forecast-network:
+    driver: bridge
